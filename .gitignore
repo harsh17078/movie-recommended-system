@@ -1,0 +1,17 @@
+# Large data files - too big for GitHub (use Git LFS or regenerate locally)
+similarity.pkl
+tfidf_matrix.pkl
+movies.pkl
+tmdb_5000_movies.csv
+tmdb_5000_credits.csv
+dashboard_data.json
+
+# Python cache
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Environment
+.env
+venv/
+env/

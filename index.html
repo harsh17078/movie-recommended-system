@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineMind AI - Movie Recommendation Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="background-overlay"></div>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-film logo-icon"></i>
+            <span>CineMind<span class="highlight">AI</span></span>
+        </div>
+        <div class="nav-links">
+            <a href="#recommender" class="active"><i class="fa-solid fa-wand-magic-sparkles"></i> Recommender</a>
+            <a href="#analytics"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+            <a href="#watchlist"><i class="fa-solid fa-bookmark"></i> Watchlist (<span id="watchlist-count">0</span>)</a>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1 class="hero-title">Discover Your Next Favorite Movie</h1>
+            <p class="hero-subtitle">Powered by TF-IDF Feature Weighting & Hybrid Bayesian Rating Engine</p>
+            
+            <!-- Search Box with Autocomplete -->
+            <div class="search-container">
+                <div class="search-input-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="movie-search" placeholder="Type a movie title (e.g. Avatar, Titanic, Interstellar, Dark Knight)..." autocomplete="off">
+                    <button id="clear-search" class="clear-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="autocomplete-results" class="autocomplete-dropdown"></div>
+            </div>
+        </section>
+
+        <!-- Selected Movie Feature Hero -->
+        <section id="selected-movie-section" class="selected-movie-card">
+            <div class="poster-container">
+                <img id="selected-poster" src="" alt="Movie Poster" class="poster-img">
+            </div>
+            <div class="movie-details">
+                <div class="badge-row">
+                    <span id="selected-year" class="badge badge-year">2009</span>
+                    <span id="selected-rating" class="badge badge-star"><i class="fa-solid fa-star"></i> 7.2</span>
+                    <span id="selected-runtime" class="badge badge-time"><i class="fa-solid fa-clock"></i> 162 min</span>
+                </div>
+                <h2 id="selected-title" class="title">Avatar</h2>
+                <p id="selected-tagline" class="tagline">Enter the World of Pandora.</p>
+                
+                <div class="meta-info">
+                    <p><strong><i class="fa-solid fa-clapperboard"></i> Director:</strong> <span id="selected-director">James Cameron</span></p>
+                    <p><strong><i class="fa-solid fa-users"></i> Lead Cast:</strong> <span id="selected-cast">Sam Worthington, Zoe Saldana</span></p>
+                    <p><strong><i class="fa-solid fa-tags"></i> Genres:</strong> <span id="selected-genres" class="genre-tags"></span></p>
+                </div>
+                
+                <p id="selected-overview" class="overview">In the 22nd century, a paraplegic Marine is dispatched to the moon Pandora on a unique mission...</p>
+            </div>
+        </section>
+
+        <!-- Controls Bar -->
+        <section id="recommender" class="controls-bar">
+            <div class="control-group">
+                <label for="num-recs-select"><i class="fa-solid fa-list-ol"></i> Show Results:</label>
+                <select id="num-recs-select">
+                    <option value="4">4 Movies</option>
+                    <option value="8" selected>8 Movies</option>
+                    <option value="12">12 Movies</option>
+                    <option value="16">16 Movies</option>
+                </select>
+            </div>
+
+            <div class="control-group slider-group">
+                <label for="hybrid-slider">
+                    <i class="fa-solid fa-sliders"></i> Engine Tuning: 
+                    <span id="slider-label" class="slider-label-val">Content Match (70%) + Rating (30%)</span>
+                </label>
+                <input type="range" id="hybrid-slider" min="0" max="1" step="0.1" value="0.3">
+            </div>
+
+            <div class="control-group">
+                <label for="genre-filter"><i class="fa-solid fa-filter"></i> Genre Filter:</label>
+                <select id="genre-filter">
+                    <option value="ALL">All Genres</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Recommendations Grid Section -->
+        <section class="results-section">
+            <div class="section-header">
+                <h3><i class="fa-solid fa-sparkles"></i> Recommended For You</h3>
+                <span id="results-count-badge" class="badge badge-info">Showing 8 matches</span>
+            </div>
+
+            <div id="recommendations-grid" class="movie-grid">
+                <!-- Dynamic cards populated by JS -->
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics" class="analytics-section">
+            <div class="section-header">
+                <h3><i class="fa-solid fa-chart-line"></i> Recommendation Insights</h3>
+            </div>
+            
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <h4>Top Genres in Dataset</h4>
+                    <div id="genre-chart" class="simple-chart"></div>
+                </div>
+                <div class="analytics-card">
+                    <h4>Engine Performance Stats</h4>
+                    <div class="stats-list">
+                        <div class="stat-item">
+                            <span class="stat-val">4,803</span>
+                            <span class="stat-lbl">Movies Indexed</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-val">7,500</span>
+                            <span class="stat-lbl">TF-IDF Features</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-val">&lt; 5ms</span>
+                            <span class="stat-lbl">Cosine Latency</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-val">~3 MB</span>
+                            <span class="stat-lbl">Memory Footprint</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Watchlist Section -->
+        <section id="watchlist" class="watchlist-section">
+            <div class="section-header">
+                <h3><i class="fa-solid fa-bookmark"></i> Saved Watchlist</h3>
+                <button id="clear-watchlist-btn" class="btn btn-secondary btn-sm"><i class="fa-solid fa-trash"></i> Clear All</button>
+            </div>
+            <div id="watchlist-grid" class="movie-grid">
+                <p class="empty-msg">Your watchlist is currently empty. Click <i class="fa-solid fa-plus"></i> on any movie card to add!</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Movie Detail Modal -->
+    <div id="movie-modal" class="modal">
+        <div class="modal-content">
+            <button id="close-modal" class="close-modal-btn">&times;</button>
+            <div class="modal-body">
+                <img id="modal-poster" src="" alt="Poster" class="modal-poster-img">
+                <div class="modal-info">
+                    <h2 id="modal-title"></h2>
+                    <p id="modal-tagline" class="tagline"></p>
+                    <div class="badge-row">
+                        <span id="modal-year" class="badge badge-year"></span>
+                        <span id="modal-rating" class="badge badge-star"></span>
+                        <span id="modal-runtime" class="badge badge-time"></span>
+                    </div>
+                    <p><strong>Director:</strong> <span id="modal-director"></span></p>
+                    <p><strong>Cast:</strong> <span id="modal-cast"></span></p>
+                    <p><strong>Overview:</strong></p>
+                    <p id="modal-overview"></p>
+                    <div class="modal-actions">
+                        <a id="modal-trailer-link" href="#" target="_blank" class="btn btn-primary">
+                            <i class="fa-brands fa-youtube"></i> Watch Trailer
+                        </a>
+                        <button id="modal-add-watchlist" class="btn btn-secondary">
+                            <i class="fa-solid fa-plus"></i> Add to Watchlist
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>CineMind AI Recommender Dashboard &copy; 2026. Refined with TF-IDF & Hybrid Scoring.</p>
+    </footer>
+
+    <!-- Application JS -->
+    <script src="app.js"></script>
+</body>
+</html>
